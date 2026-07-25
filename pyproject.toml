@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "us-crowding-radar"
+version = "0.1.0"
+description = "A local-first, explainable US equity crowding-risk monitor."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Lionman Labs" }]
+license = { file = "LICENSE" }
+keywords = ["equities", "crowding", "short-interest", "market-intelligence", "risk-monitoring"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/lionman888/us-crowding-radar"
+Repository = "https://github.com/lionman888/us-crowding-radar"
+Issues = "https://github.com/lionman888/us-crowding-radar/issues"
+
+[project.scripts]
+us-crowding-radar = "us_crowding_radar.cli:main"
+
+[tool.setuptools]
+packages = ["us_crowding_radar"]
+
+[tool.setuptools.package-data]
+us_crowding_radar = ["web/*"]

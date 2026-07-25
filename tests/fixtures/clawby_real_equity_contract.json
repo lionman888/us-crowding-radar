@@ -1,0 +1,37 @@
+{
+  "short": {
+    "source": "Daily Short Interest for a given stock",
+    "data": [
+      {
+        "date": "2026-07-24",
+        "short_interest": "13.55",
+        "short_position": 55426276,
+        "days_to_cover": "16.14"
+      }
+    ]
+  },
+  "borrow": {
+    "source": "Cost-to-borrow from Interactive Brokers",
+    "data": {
+      "results": [
+        {
+          "timestamp": "2026-07-25 00:31:18",
+          "available": 7400000,
+          "fee": "0.452",
+          "rebate": "3.178"
+        }
+      ]
+    }
+  },
+  "options": {
+    "source": "Option chain summary (max pain, ITM/OTM)",
+    "data": [
+      {
+        "underlying": "US:GME",
+        "expiration": "2026-07-31",
+        "max_pain": "21.50",
+        "pc_ratio": "0.18"
+      }
+    ]
+  }
+}
