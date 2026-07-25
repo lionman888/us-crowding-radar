@@ -15,25 +15,29 @@
       </div>
       <div>
         <h1>US CROWDING <span>RADAR</span></h1>
-        <p>LIONMAN LABS · 美股拥挤交易风险终端</p>
+        <p data-i18n="brand.subtitle">LIONMAN LABS · 美股拥挤交易风险终端</p>
       </div>
     </div>
     <div class="header-actions">
-      <div class="provider-state" aria-label="数据服务状态">
+      <div class="language-switch" role="group" aria-label="界面语言" data-i18n-aria="language.label">
+        <button class="language-option active" data-locale="zh-CN" type="button" aria-pressed="true">ZH</button>
+        <button class="language-option" data-locale="en" type="button" aria-pressed="false">EN</button>
+      </div>
+      <div class="provider-state" aria-label="数据服务状态" data-i18n-aria="provider.aria">
         <span class="status-dot"></span>
         <span id="provider-status">DATA OFFLINE</span>
       </div>
-      <button id="config-open" class="button secondary" type="button" title="配置中心">
+      <button id="config-open" class="button secondary" type="button" title="配置中心" data-i18n-title="config.title">
         <span class="button-icon" aria-hidden="true">⚙</span>
-        <span>配置</span>
+        <span data-i18n="actions.config">配置</span>
       </button>
       <button id="watchlist-open" class="button secondary" type="button">
-        <span>观察名单</span>
+        <span data-i18n="actions.watchlist">观察名单</span>
         <span id="header-watchlist-count" class="button-meta">0</span>
       </button>
       <button id="scan-button" class="button primary" type="button" disabled>
         <span class="scan-icon" aria-hidden="true">↻</span>
-        <span id="scan-label">扫描</span>
+        <span id="scan-label" data-i18n="actions.scan">扫描</span>
       </button>
     </div>
   </header>
@@ -42,8 +46,8 @@
     <section id="key-gate" class="key-gate">
       <div class="key-copy">
         <span class="key-eyebrow">DATA SOURCE</span>
-        <strong>配置行情数据源</strong>
-        <p>首次验证后保存在本机，更新或重启无需重复输入。</p>
+        <strong data-i18n="key.title">配置行情数据源</strong>
+        <p data-i18n="key.description">首次验证后保存在本机，更新或重启无需重复输入。</p>
       </div>
       <div class="key-controls">
         <div class="key-input-row">
@@ -51,55 +55,56 @@
             id="key-input"
             type="password"
             placeholder="输入数据服务 API Key"
+            data-i18n-placeholder="key.placeholder"
             autocomplete="off"
             autocapitalize="none"
             spellcheck="false"
           >
-          <button id="key-connect" class="button primary" type="button">连接数据源</button>
-          <button id="key-clear" class="button secondary" type="button" hidden>断开数据源</button>
+          <button id="key-connect" class="button primary" type="button" data-i18n="key.connect">连接数据源</button>
+          <button id="key-clear" class="button secondary" type="button" hidden data-i18n="key.disconnect">断开数据源</button>
         </div>
         <p class="key-links">
-          当前支持 Clawby。需要数据 Key？
-          <a href="https://x.com/openclawby" target="_blank" rel="noopener noreferrer">访问 Clawby X</a>
+          <span data-i18n="key.supported">当前支持 Clawby。需要数据 Key？</span>
+          <a href="https://x.com/openclawby" target="_blank" rel="noopener noreferrer" data-i18n="key.visitX">访问 Clawby X</a>
           <span>·</span>
-          <a href="https://www.openclawby.com/" target="_blank" rel="noopener noreferrer">打开官方网站</a>
+          <a href="https://www.openclawby.com/" target="_blank" rel="noopener noreferrer" data-i18n="key.visitWebsite">打开官方网站</a>
         </p>
       </div>
     </section>
 
-    <section class="summary-strip" aria-label="扫描摘要">
+    <section class="summary-strip" aria-label="扫描摘要" data-i18n-aria="summary.aria">
       <div class="summary-cell">
-        <span class="summary-label">覆盖标的</span>
+        <span class="summary-label" data-i18n="summary.covered">覆盖标的</span>
         <strong id="summary-count">—</strong>
       </div>
       <div class="summary-cell">
-        <span class="summary-label">高风险</span>
+        <span class="summary-label" data-i18n="summary.high">高风险</span>
         <strong id="summary-high">—</strong>
       </div>
       <div class="summary-cell">
-        <span class="summary-label">空头拥挤</span>
+        <span class="summary-label" data-i18n="summary.short">空头拥挤</span>
         <strong id="summary-short">—</strong>
       </div>
       <div class="summary-cell">
-        <span class="summary-label">平均覆盖</span>
+        <span class="summary-label" data-i18n="summary.averageCoverage">平均覆盖</span>
         <strong id="summary-coverage">—</strong>
       </div>
       <div class="summary-cell summary-time">
-        <span class="summary-label">数据时间</span>
+        <span class="summary-label" data-i18n="summary.dataTime">数据时间</span>
         <strong id="summary-time">—</strong>
       </div>
     </section>
 
     <section class="toolbar">
-      <div class="tabs" role="tablist" aria-label="风险筛选">
-        <button class="tab active" data-filter="all" type="button">全部标的</button>
-        <button class="tab" data-filter="high" type="button">高风险</button>
-        <button class="tab" data-filter="short" type="button">空头拥挤</button>
-        <button class="tab" data-filter="missing" type="button">数据不足</button>
+      <div class="tabs" role="tablist" aria-label="风险筛选" data-i18n-aria="filters.aria">
+        <button class="tab active" data-filter="all" type="button" data-i18n="filters.all">全部标的</button>
+        <button class="tab" data-filter="high" type="button" data-i18n="filters.high">高风险</button>
+        <button class="tab" data-filter="short" type="button" data-i18n="filters.short">空头拥挤</button>
+        <button class="tab" data-filter="missing" type="button" data-i18n="filters.missing">数据不足</button>
       </div>
       <label class="search">
         <span aria-hidden="true">⌕</span>
-        <input id="search-input" type="search" placeholder="搜索代码或公司" autocomplete="off">
+        <input id="search-input" type="search" placeholder="搜索代码或公司" data-i18n-placeholder="search.placeholder" autocomplete="off">
       </label>
     </section>
 
@@ -109,41 +114,42 @@
           <table>
             <thead>
               <tr>
-                <th>标的 / 公司</th>
-                <th>价格 / 涨跌</th>
-                <th>拥挤评分</th>
-                <th>结构方向</th>
-                <th>关键压力</th>
-                <th>数据覆盖</th>
+                <th data-i18n="table.asset">标的 / 公司</th>
+                <th data-i18n="table.price">价格 / 涨跌</th>
+                <th data-i18n="table.score">拥挤评分</th>
+                <th data-i18n="table.direction">结构方向</th>
+                <th data-i18n="table.pressure">关键压力</th>
+                <th data-i18n="table.coverage">数据覆盖</th>
               </tr>
             </thead>
             <tbody id="radar-rows"></tbody>
           </table>
         </div>
         <div id="empty-state" class="empty-state" hidden>
-          <strong>没有匹配的标的</strong>
-          <span>调整筛选条件或观察名单。</span>
+          <strong data-i18n="empty.title">没有匹配的标的</strong>
+          <span data-i18n="empty.description">调整筛选条件或观察名单。</span>
         </div>
       </div>
 
       <aside id="detail-panel" class="detail-panel" aria-live="polite">
         <div class="detail-placeholder">
           <span class="placeholder-mark" aria-hidden="true">◎</span>
-          <strong>选择一个标的</strong>
-          <p>查看分项得分、来源时间与缺失维度。</p>
+          <strong data-i18n="detail.select">选择一个标的</strong>
+          <p data-i18n="detail.selectDescription">查看分项得分、来源时间与缺失维度。</p>
         </div>
       </aside>
     </section>
   </main>
 
   <footer class="app-footer">
-    <span>本工具仅提供市场数据整理与风险分析，不构成任何投资建议或交易依据。</span>
+    <span data-i18n="footer.disclaimer">本工具仅提供市场数据整理与风险分析，不构成任何投资建议或交易依据。</span>
     <a
       class="footer-x-link"
       href="https://x.com/lionman888888"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="在 X 查看 lionman888888"
+      data-i18n-aria="footer.xAria"
     >
       <span class="footer-x-icon" aria-hidden="true">𝕏</span>
       <span>@lionman888888</span>
@@ -154,39 +160,39 @@
     <form method="dialog" class="dialog-shell config-shell" id="config-form">
       <div class="dialog-header">
         <div>
-          <h2>配置中心</h2>
-          <p>扫描容量与提醒</p>
+          <h2 data-i18n="config.title">配置中心</h2>
+          <p data-i18n="config.subtitle">扫描容量与提醒</p>
         </div>
-        <button class="icon-button" value="cancel" aria-label="关闭" type="submit">×</button>
+        <button class="icon-button" value="cancel" aria-label="关闭" data-i18n-aria="actions.close" type="submit">×</button>
       </div>
       <div class="config-body">
         <label class="config-field">
-          <span>观察名单提醒阈值</span>
+          <span data-i18n="config.threshold">观察名单提醒阈值</span>
           <input id="warning-threshold-input" type="number" min="1" step="1" inputmode="numeric">
         </label>
         <label class="config-field">
-          <span>单轮请求预算</span>
+          <span data-i18n="config.budget">单轮请求预算</span>
           <select id="call-budget-mode">
-            <option value="auto">自动（每只最多 8 次）</option>
-            <option value="custom">自定义</option>
+            <option value="auto" data-i18n="config.autoBudget">自动（每只最多 8 次）</option>
+            <option value="custom" data-i18n="config.custom">自定义</option>
           </select>
         </label>
         <label id="custom-budget-field" class="config-field">
-          <span>自定义请求数</span>
+          <span data-i18n="config.customCalls">自定义请求数</span>
           <input id="custom-call-budget-input" type="number" min="1" step="1" inputmode="numeric">
         </label>
         <div class="config-preview">
-          <span>当前名单</span>
+          <span data-i18n="config.currentWatchlist">当前名单</span>
           <strong id="config-watchlist-count">0 只</strong>
-          <span>本轮预算</span>
+          <span data-i18n="config.roundBudget">本轮预算</span>
           <strong id="config-budget-preview">0 次</strong>
-          <span>服务端安全上限</span>
+          <span data-i18n="config.serverLimit">服务端安全上限</span>
           <strong id="config-hard-budget">—</strong>
         </div>
       </div>
       <div class="dialog-footer">
-        <button class="button secondary" value="cancel" type="submit">取消</button>
-        <button id="config-save" class="button primary" value="default" type="button">保存配置</button>
+        <button class="button secondary" value="cancel" type="submit" data-i18n="actions.cancel">取消</button>
+        <button id="config-save" class="button primary" value="default" type="button" data-i18n="actions.saveConfig">保存配置</button>
       </div>
     </form>
   </dialog>
@@ -195,27 +201,33 @@
     <form method="dialog" class="dialog-shell onboarding-shell">
       <div class="dialog-header">
         <div>
-          <h2>开始使用</h2>
-          <p>完成三步，建立你的第一份拥挤风险扫描</p>
+          <h2 data-i18n="onboarding.title">开始使用</h2>
+          <p data-i18n="onboarding.subtitle">完成三步，建立你的第一份拥挤风险扫描</p>
         </div>
-        <button class="icon-button" value="cancel" aria-label="关闭" type="submit">×</button>
+        <div class="dialog-header-actions">
+          <div class="language-switch dialog-language-switch" role="group" aria-label="界面语言" data-i18n-aria="language.label">
+            <button class="language-option active" data-locale="zh-CN" type="button" aria-pressed="true">ZH</button>
+            <button class="language-option" data-locale="en" type="button" aria-pressed="false">EN</button>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="关闭" data-i18n-aria="actions.close" type="submit">×</button>
+        </div>
       </div>
       <div class="onboarding-body">
         <p class="onboarding-intro">
-          先连接数据源并添加至少一只股票。准备完成后，系统会自动执行首次扫描。
+          <span data-i18n="onboarding.intro">先连接数据源并添加至少一只股票。准备完成后，系统会自动执行首次扫描。</span>
         </p>
         <div id="onboarding-key-step" class="onboarding-step">
           <span class="onboarding-index">1</span>
           <div>
-            <strong>连接数据源</strong>
+            <strong data-i18n="onboarding.connect">连接数据源</strong>
             <p id="onboarding-key-status">尚未连接</p>
           </div>
-          <button id="onboarding-key-action" class="button secondary" type="button">配置 Key</button>
+          <button id="onboarding-key-action" class="button secondary" type="button" data-i18n="onboarding.configureKey">配置 Key</button>
         </div>
         <div id="onboarding-watchlist-step" class="onboarding-step">
           <span class="onboarding-index">2</span>
           <div>
-            <strong>配置观察名单</strong>
+            <strong data-i18n="onboarding.watchlist">配置观察名单</strong>
             <p id="onboarding-watchlist-status">至少添加一只股票</p>
           </div>
           <button id="onboarding-watchlist-action" class="button secondary" type="button">添加股票</button>
@@ -223,15 +235,15 @@
         <div id="onboarding-scan-step" class="onboarding-step">
           <span class="onboarding-index">3</span>
           <div>
-            <strong>执行首次扫描</strong>
+            <strong data-i18n="onboarding.firstScan">执行首次扫描</strong>
             <p id="onboarding-scan-status">等待前两步完成</p>
           </div>
           <button id="onboarding-scan-action" class="button primary" type="button" disabled>开始扫描</button>
         </div>
       </div>
       <div class="dialog-footer">
-        <span class="onboarding-footnote">以后可随时从顶部修改配置与观察名单。</span>
-        <button class="button secondary" value="cancel" type="submit">稍后处理</button>
+        <span class="onboarding-footnote" data-i18n="onboarding.footnote">以后可随时从顶部修改配置与观察名单。</span>
+        <button class="button secondary" value="cancel" type="submit" data-i18n="onboarding.later">稍后处理</button>
       </div>
     </form>
   </dialog>
@@ -240,17 +252,17 @@
     <form method="dialog" class="dialog-shell watchlist-shell" id="watchlist-form">
       <div class="dialog-header">
         <div>
-          <h2>观察名单</h2>
-          <p><span id="watchlist-count">0</span> 个标的 · 提醒阈值 <span id="watchlist-warning-threshold">30</span></p>
+          <h2 data-i18n="watchlist.title">观察名单</h2>
+          <p><span id="watchlist-count">0</span> <span data-i18n="watchlist.assets">个标的</span> · <span data-i18n="watchlist.threshold">提醒阈值</span> <span id="watchlist-warning-threshold">30</span></p>
         </div>
-        <button class="icon-button" value="cancel" aria-label="关闭" type="submit">×</button>
+        <button class="icon-button" value="cancel" aria-label="关闭" data-i18n-aria="actions.close" type="submit">×</button>
       </div>
       <div class="watchlist-body">
         <section class="stock-presets" aria-labelledby="popular-stocks-title">
           <div class="preset-heading">
             <div>
-              <strong id="popular-stocks-title">热门股票</strong>
-              <span>点击标签直接加入</span>
+              <strong id="popular-stocks-title" data-i18n="watchlist.popular">热门股票</strong>
+              <span data-i18n="watchlist.popularHint">点击标签直接加入</span>
             </div>
           </div>
           <div id="popular-stock-chips" class="stock-chips"></div>
@@ -258,25 +270,25 @@
         <section class="stock-presets" aria-labelledby="stock-templates-title">
           <div class="preset-heading">
             <div>
-              <strong id="stock-templates-title">快速模板</strong>
-              <span>一次加入一组常用标的</span>
+              <strong id="stock-templates-title" data-i18n="watchlist.templates">快速模板</strong>
+              <span data-i18n="watchlist.templatesHint">一次加入一组常用标的</span>
             </div>
           </div>
           <div id="stock-template-list" class="stock-template-list"></div>
         </section>
         <div class="ticker-entry">
-          <input id="ticker-input" type="text" maxlength="10" placeholder="输入代码，如 GME" autocomplete="off">
-          <input id="ticker-label-input" type="text" maxlength="80" placeholder="自定义名称（可选）" autocomplete="off">
-          <button id="ticker-add" class="button secondary" type="button">验证并添加</button>
+          <input id="ticker-input" type="text" maxlength="10" placeholder="输入代码，如 GME" data-i18n-placeholder="watchlist.symbolPlaceholder" autocomplete="off">
+          <input id="ticker-label-input" type="text" maxlength="80" placeholder="自定义名称（可选）" data-i18n-placeholder="watchlist.labelPlaceholder" autocomplete="off">
+          <button id="ticker-add" class="button secondary" type="button" data-i18n="watchlist.validateAdd">验证并添加</button>
         </div>
         <p id="ticker-validation" class="ticker-validation">
-          手动输入会先查询数据源，确认股票有效后再加入。
+          <span data-i18n="watchlist.validationHint">手动输入会先查询数据源，确认股票有效后再加入。</span>
         </p>
         <div id="watchlist-items" class="watchlist-items"></div>
       </div>
       <div class="dialog-footer">
-        <button class="button secondary" value="cancel" type="submit">取消</button>
-        <button id="watchlist-save" class="button primary" value="default" type="button">保存</button>
+        <button class="button secondary" value="cancel" type="submit" data-i18n="actions.cancel">取消</button>
+        <button id="watchlist-save" class="button primary" value="default" type="button" data-i18n="actions.save">保存</button>
       </div>
     </form>
   </dialog>

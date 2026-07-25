@@ -1,11 +1,27 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
 import unittest
 
-from us_crowding_radar.server import validated_quote
+from us_crowding_radar import __version__
+from us_crowding_radar.server import status_payload, validated_quote
 
 
 class ServerTests(unittest.TestCase):
+    def test_status_uses_package_version(self) -> None:
+        server = SimpleNamespace(
+            runtime_api_key="",
+            runtime_key_persisted=False,
+            runtime_plan="",
+            runtime_rate_per_min=0,
+            store=SimpleNamespace(load_watchlist=lambda: []),
+            settings=SimpleNamespace(
+                max_calls_per_scan=240,
+                notify_provider="none",
+            ),
+        )
+        self.assertEqual(status_payload(server)["version"], __version__)
+
     def test_validated_quote_extracts_real_response_shape(self) -> None:
         result = validated_quote(
             {

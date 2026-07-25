@@ -23,7 +23,7 @@ This project is currently a public beta. Scores organize market data and highlig
 - Five scoring dimensions: short interest, borrow cost, dark-pool imbalance, options structure, and community attention. FTD is shown as a sixth background dimension but is not currently scored.
 - Separate short-side, long-side, and two-sided crowding directions.
 - Results below 40% coverage are marked `Insufficient data`. Results below 70% coverage, or with fewer than two valid core dimensions among short interest, borrow cost, and options, are marked `Pending verification`.
-- A local HTML dashboard with filters, search, details, onboarding, and watchlist management.
+- A local HTML dashboard with filters, search, details, onboarding, and watchlist management. It supports one-click Simplified Chinese / fully English switching and remembers the preference in the current browser.
 - Scanning is unavailable until a Clawby Key passes the official `/api/account` check.
 - Bark and generic Webhook alert adapters with score thresholds and cooldown deduplication.
 - A platform-neutral CLI and `SKILL.md` entry points for Codex, Claude Code, OpenClaw, and Hermes.
@@ -39,6 +39,8 @@ python3 -m us_crowding_radar serve
 ```
 
 Open `http://127.0.0.1:8786`. Existing results and the watchlist remain visible without a Key; only a new scan requires a Key for the currently supported data provider. After the first successful validation, the dashboard stores the Key in a dedicated local credential file and restores it after upgrades, service restarts, and computer restarts. `Disconnect data source` removes that file.
+
+Use the `ZH / EN` control in the header, or the same control in the first-run guide, to switch between Simplified Chinese and a fully English interface. The preference stays in the current browser and is not uploaded to the server.
 
 Users without a Key can follow the links in the dashboard to [Clawby on X](https://x.com/openclawby) or the [Clawby website](https://www.openclawby.com/).
 

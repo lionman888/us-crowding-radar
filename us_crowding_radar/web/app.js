@@ -1,4 +1,5 @@
 const state = {
+  locale: "zh-CN",
   status: null,
   payload: null,
   watchlist: [],
@@ -14,9 +15,395 @@ const state = {
   onboardingPending: false,
   onboardingError: "",
   scanInProgress: false,
+  tickerValidation: {
+    key: "watchlist.validationHint",
+    vars: {},
+    type: "",
+  },
 };
 
 const ONBOARDING_STORAGE_KEY = "lionman-us-crowding-radar-onboarding-v1";
+const LOCALE_STORAGE_KEY = "lionman-us-crowding-radar-locale-v1";
+const MESSAGES = {
+  "zh-CN": {
+    "page.title": "Lionman Labs · US Crowding Radar",
+    "language.label": "界面语言",
+    "brand.subtitle": "LIONMAN LABS · 美股拥挤交易风险终端",
+    "provider.aria": "数据服务状态",
+    "actions.config": "配置",
+    "actions.watchlist": "观察名单",
+    "actions.scan": "扫描",
+    "actions.close": "关闭",
+    "actions.cancel": "取消",
+    "actions.save": "保存",
+    "actions.saveConfig": "保存配置",
+    "key.title": "配置行情数据源",
+    "key.description": "首次验证后保存在本机，更新或重启无需重复输入。",
+    "key.placeholder": "输入数据服务 API Key",
+    "key.connect": "连接数据源",
+    "key.disconnect": "断开数据源",
+    "key.supported": "当前支持 Clawby。需要数据 Key？",
+    "key.visitX": "访问 Clawby X",
+    "key.visitWebsite": "打开官方网站",
+    "summary.aria": "扫描摘要",
+    "summary.covered": "覆盖标的",
+    "summary.high": "高风险",
+    "summary.short": "空头拥挤",
+    "summary.averageCoverage": "平均覆盖",
+    "summary.dataTime": "数据时间",
+    "filters.aria": "风险筛选",
+    "filters.all": "全部标的",
+    "filters.high": "高风险",
+    "filters.short": "空头拥挤",
+    "filters.missing": "数据不足",
+    "search.placeholder": "搜索代码或公司",
+    "table.asset": "标的 / 公司",
+    "table.price": "价格 / 涨跌",
+    "table.score": "拥挤评分",
+    "table.direction": "结构方向",
+    "table.pressure": "关键压力",
+    "table.coverage": "数据覆盖",
+    "empty.title": "没有匹配的标的",
+    "empty.description": "调整筛选条件或观察名单。",
+    "detail.select": "选择一个标的",
+    "detail.selectDescription": "查看分项得分、来源时间与缺失维度。",
+    "detail.crowding": "拥挤度",
+    "detail.coverage": "覆盖",
+    "detail.metrics": "分项结构",
+    "detail.signals": "触发信号",
+    "detail.risks": "风险边界",
+    "detail.noSignals": "当前没有达到阈值的结构信号。",
+    "detail.noPressure": "暂无显著结构信号",
+    "footer.disclaimer": "本工具仅提供市场数据整理与风险分析，不构成任何投资建议或交易依据。",
+    "footer.xAria": "在 X 查看 lionman888888",
+    "config.title": "配置中心",
+    "config.subtitle": "扫描容量与提醒",
+    "config.threshold": "观察名单提醒阈值",
+    "config.budget": "单轮请求预算",
+    "config.autoBudget": "自动（每只最多 8 次）",
+    "config.custom": "自定义",
+    "config.customCalls": "自定义请求数",
+    "config.currentWatchlist": "当前名单",
+    "config.roundBudget": "本轮预算",
+    "config.serverLimit": "服务端安全上限",
+    "config.watchlistCount": "{count} 只",
+    "config.callCount": "{count} 次",
+    "onboarding.title": "开始使用",
+    "onboarding.subtitle": "完成三步，建立你的第一份拥挤风险扫描",
+    "onboarding.intro": "先连接数据源并添加至少一只股票。准备完成后，系统会自动执行首次扫描。",
+    "onboarding.connect": "连接数据源",
+    "onboarding.configureKey": "配置 Key",
+    "onboarding.watchlist": "配置观察名单",
+    "onboarding.firstScan": "执行首次扫描",
+    "onboarding.footnote": "以后可随时从顶部修改配置与观察名单。",
+    "onboarding.later": "稍后处理",
+    "onboarding.notConnected": "尚未连接数据 Key",
+    "onboarding.connected": "已连接 · {plan}{persisted}",
+    "onboarding.persisted": " · 本机已保存",
+    "onboarding.configured": "已配置 {count} 只股票",
+    "onboarding.addOne": "至少添加一只股票",
+    "onboarding.complete": "首次扫描已完成",
+    "onboarding.ready": "准备完成，即将自动扫描",
+    "onboarding.waiting": "等待前两步完成",
+    "onboarding.editList": "修改名单",
+    "onboarding.addStocks": "添加股票",
+    "onboarding.scanning": "扫描中...",
+    "onboarding.startScan": "开始扫描",
+    "watchlist.title": "观察名单",
+    "watchlist.assets": "个标的",
+    "watchlist.threshold": "提醒阈值",
+    "watchlist.popular": "热门股票",
+    "watchlist.popularHint": "点击标签直接加入",
+    "watchlist.templates": "快速模板",
+    "watchlist.templatesHint": "一次加入一组常用标的",
+    "watchlist.symbolPlaceholder": "输入代码，如 GME",
+    "watchlist.labelPlaceholder": "自定义名称（可选）",
+    "watchlist.validateAdd": "验证并添加",
+    "watchlist.validationHint": "手动输入会先查询数据源，确认股票有效后再加入。",
+    "watchlist.selected": "已选",
+    "watchlist.addCount": "加入 {count} 只",
+    "watchlist.allAdded": "已全部加入",
+    "watchlist.removeAria": "移除 {symbol}",
+    "watchlist.titleBelow": "当前 {count} 只，提醒阈值 {threshold}",
+    "watchlist.titleReached": "当前 {count} 只，已达到提醒阈值 {threshold}",
+    "watchlist.presetAlready": "{source}中的股票已全部加入。",
+    "watchlist.presetOnList": "{source}已在观察名单中",
+    "watchlist.presetAdded": "{source}已加入 {count} 只股票，点击“保存”后生效。",
+    "watchlist.presetAddedToast": "{source} · 已加入 {count} 只",
+    "watchlist.invalidFormat": "股票代码格式不正确，请输入如 AAPL、BRK.B。",
+    "watchlist.invalidTicker": "请输入有效的美股代码",
+    "watchlist.duplicate": "{symbol} 已在本轮观察名单中。",
+    "watchlist.duplicateToast": "{symbol} 已在观察名单中",
+    "watchlist.connectFirst": "请先连接数据源，再验证手动输入的股票。热门标签和模板可直接使用。",
+    "watchlist.connectFirstToast": "请先连接数据源，再验证股票代码",
+    "watchlist.validating": "正在验证 {symbol}，请稍候...",
+    "watchlist.verified": "已验证 {symbol} · {label}{price}{exchange}，点击“保存”后生效。",
+    "watchlist.addedThreshold": "{symbol} 已加入 · 当前 {count} 只",
+    "watchlist.added": "{symbol} 验证通过并已加入",
+    "watchlist.validationFailed": "{symbol} 验证失败：{error}",
+    "watchlist.savedThreshold": "观察名单已保存 · 当前 {count} 只",
+    "watchlist.saved": "观察名单已保存",
+    "templates.mag7": "美股七姐妹",
+    "templates.ai": "AI / 半导体",
+    "templates.crypto": "加密概念",
+    "templates.volatility": "高波动关注",
+    "time.neverScanned": "尚未执行真实扫描",
+    "trace.cached": "缓存",
+    "trace.fresh": "新取",
+    "trace.retrieved": "获取",
+    "trace.age": "数据龄",
+    "status.invalidKey": "请输入有效的 Clawby API Key",
+    "status.validating": "验证中...",
+    "status.connected": "数据源已连接 · {plan}",
+    "status.disconnected": "数据源已断开，本机保存的 Key 已删除",
+    "status.keyFirst": "请先输入并验证 Clawby Key",
+    "status.watchlistFirst": "请先在观察名单中添加至少一只股票",
+    "status.scanning": "扫描中 {seconds}s",
+    "status.firstScanDone": "首次扫描完成 · {seconds}s",
+    "status.refreshDone": "远程数据刷新完成 · {seconds}s",
+    "status.scanFailed": "扫描未完成：{error}",
+    "status.thresholdPositive": "提醒阈值必须大于 0",
+    "status.budgetPositive": "自定义请求预算必须大于 0",
+    "status.budgetLimit": "自定义请求预算不能超过安全上限 {limit}",
+    "status.configSaved": "配置已保存",
+  },
+  en: {
+    "page.title": "Lionman Labs · US Crowding Radar",
+    "language.label": "Interface language",
+    "brand.subtitle": "LIONMAN LABS · US EQUITY CROWDING RISK TERMINAL",
+    "provider.aria": "Data provider status",
+    "actions.config": "Settings",
+    "actions.watchlist": "Watchlist",
+    "actions.scan": "Scan",
+    "actions.close": "Close",
+    "actions.cancel": "Cancel",
+    "actions.save": "Save",
+    "actions.saveConfig": "Save settings",
+    "key.title": "Connect a market data source",
+    "key.description": "Verified credentials stay on this machine and survive updates and restarts.",
+    "key.placeholder": "Enter market data API key",
+    "key.connect": "Connect",
+    "key.disconnect": "Disconnect",
+    "key.supported": "Currently supports Clawby. Need a data key?",
+    "key.visitX": "Visit Clawby on X",
+    "key.visitWebsite": "Open official website",
+    "summary.aria": "Scan summary",
+    "summary.covered": "Assets covered",
+    "summary.high": "High risk",
+    "summary.short": "Short crowding",
+    "summary.averageCoverage": "Avg. coverage",
+    "summary.dataTime": "Data time",
+    "filters.aria": "Risk filters",
+    "filters.all": "All assets",
+    "filters.high": "High risk",
+    "filters.short": "Short crowding",
+    "filters.missing": "Insufficient data",
+    "search.placeholder": "Search ticker or company",
+    "table.asset": "Ticker / Company",
+    "table.price": "Price / Change",
+    "table.score": "Crowding score",
+    "table.direction": "Structure",
+    "table.pressure": "Key pressure",
+    "table.coverage": "Coverage",
+    "empty.title": "No matching assets",
+    "empty.description": "Adjust the filters or your watchlist.",
+    "detail.select": "Select an asset",
+    "detail.selectDescription": "Inspect component scores, source times, and missing dimensions.",
+    "detail.crowding": "Crowding",
+    "detail.coverage": "coverage",
+    "detail.metrics": "Component structure",
+    "detail.signals": "Triggered signals",
+    "detail.risks": "Risk boundaries",
+    "detail.noSignals": "No structural signal currently meets its threshold.",
+    "detail.noPressure": "No material structural signal",
+    "footer.disclaimer": "This tool organizes market data and crowding risk only. It is not investment advice or a basis for trading.",
+    "footer.xAria": "View lionman888888 on X",
+    "config.title": "Settings",
+    "config.subtitle": "Scan capacity and alerts",
+    "config.threshold": "Watchlist warning threshold",
+    "config.budget": "Requests per scan",
+    "config.autoBudget": "Automatic (up to 8 per ticker)",
+    "config.custom": "Custom",
+    "config.customCalls": "Custom request count",
+    "config.currentWatchlist": "Current watchlist",
+    "config.roundBudget": "Scan budget",
+    "config.serverLimit": "Server safety limit",
+    "config.watchlistCount": "{count} tickers",
+    "config.callCount": "{count} calls",
+    "onboarding.title": "Get started",
+    "onboarding.subtitle": "Three steps to your first crowding-risk scan",
+    "onboarding.intro": "Connect a data source and add at least one ticker. The first scan starts automatically when both are ready.",
+    "onboarding.connect": "Connect data source",
+    "onboarding.configureKey": "Configure key",
+    "onboarding.watchlist": "Build watchlist",
+    "onboarding.firstScan": "Run first scan",
+    "onboarding.footnote": "Settings and the watchlist remain available from the header.",
+    "onboarding.later": "Do this later",
+    "onboarding.notConnected": "No data key connected",
+    "onboarding.connected": "Connected · {plan}{persisted}",
+    "onboarding.persisted": " · saved locally",
+    "onboarding.configured": "{count} tickers configured",
+    "onboarding.addOne": "Add at least one ticker",
+    "onboarding.complete": "First scan complete",
+    "onboarding.ready": "Ready. The first scan will start shortly",
+    "onboarding.waiting": "Waiting for the first two steps",
+    "onboarding.editList": "Edit list",
+    "onboarding.addStocks": "Add tickers",
+    "onboarding.scanning": "Scanning...",
+    "onboarding.startScan": "Start scan",
+    "watchlist.title": "Watchlist",
+    "watchlist.assets": "assets",
+    "watchlist.threshold": "warning threshold",
+    "watchlist.popular": "Popular tickers",
+    "watchlist.popularHint": "Click a tag to add it",
+    "watchlist.templates": "Quick templates",
+    "watchlist.templatesHint": "Add a common group in one step",
+    "watchlist.symbolPlaceholder": "Enter ticker, e.g. GME",
+    "watchlist.labelPlaceholder": "Custom label (optional)",
+    "watchlist.validateAdd": "Validate and add",
+    "watchlist.validationHint": "Manual entries are checked against the data source before being added.",
+    "watchlist.selected": "Added",
+    "watchlist.addCount": "Add {count}",
+    "watchlist.allAdded": "All added",
+    "watchlist.removeAria": "Remove {symbol}",
+    "watchlist.titleBelow": "{count} tickers · warning at {threshold}",
+    "watchlist.titleReached": "{count} tickers · warning threshold {threshold} reached",
+    "watchlist.presetAlready": "Every ticker in {source} has already been added.",
+    "watchlist.presetOnList": "{source} is already on the watchlist",
+    "watchlist.presetAdded": "{count} ticker(s) from {source} added. Save to apply.",
+    "watchlist.presetAddedToast": "{source} · added {count}",
+    "watchlist.invalidFormat": "Invalid ticker format. Use a symbol such as AAPL or BRK.B.",
+    "watchlist.invalidTicker": "Enter a valid US equity ticker.",
+    "watchlist.duplicate": "{symbol} is already in this watchlist.",
+    "watchlist.duplicateToast": "{symbol} is already on the watchlist",
+    "watchlist.connectFirst": "Connect a data source before validating a manual entry. Popular tags and templates remain available.",
+    "watchlist.connectFirstToast": "Connect a data source before validating a ticker.",
+    "watchlist.validating": "Validating {symbol}...",
+    "watchlist.verified": "Validated {symbol} · {label}{price}{exchange}. Save to apply.",
+    "watchlist.addedThreshold": "{symbol} added · {count} tickers in the list",
+    "watchlist.added": "{symbol} validated and added",
+    "watchlist.validationFailed": "{symbol} validation failed: {error}",
+    "watchlist.savedThreshold": "Watchlist saved · {count} tickers",
+    "watchlist.saved": "Watchlist saved",
+    "templates.mag7": "Magnificent Seven",
+    "templates.ai": "AI / Semiconductors",
+    "templates.crypto": "Crypto-linked equities",
+    "templates.volatility": "High-volatility watch",
+    "time.neverScanned": "No live scan yet",
+    "trace.cached": "Cached",
+    "trace.fresh": "Fetched",
+    "trace.retrieved": "retrieved",
+    "trace.age": "age",
+    "status.invalidKey": "Enter a valid Clawby API key.",
+    "status.validating": "Validating...",
+    "status.connected": "Data source connected · {plan}",
+    "status.disconnected": "Data source disconnected and the locally saved key was deleted.",
+    "status.keyFirst": "Connect and verify a Clawby key first.",
+    "status.watchlistFirst": "Add at least one ticker to the watchlist first.",
+    "status.scanning": "Scanning {seconds}s",
+    "status.firstScanDone": "First scan complete · {seconds}s",
+    "status.refreshDone": "Remote data refreshed · {seconds}s",
+    "status.scanFailed": "Scan incomplete: {error}",
+    "status.thresholdPositive": "The warning threshold must be greater than zero.",
+    "status.budgetPositive": "The custom request budget must be greater than zero.",
+    "status.budgetLimit": "The custom request budget cannot exceed the safety limit of {limit}.",
+    "status.configSaved": "Settings saved",
+  },
+};
+
+function t(key, vars = {}) {
+  const messages = MESSAGES[state.locale] || MESSAGES["zh-CN"];
+  const fallback = MESSAGES["zh-CN"][key] || key;
+  return String(messages[key] || fallback).replace(/\{(\w+)\}/g, (_, name) => (
+    Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : `{${name}}`
+  ));
+}
+
+function storedLocale() {
+  try {
+    return localStorage.getItem(LOCALE_STORAGE_KEY) === "en" ? "en" : "zh-CN";
+  } catch {
+    return "zh-CN";
+  }
+}
+
+function containsChinese(value) {
+  return /[\u3400-\u9fff]/.test(String(value || ""));
+}
+
+function localizedDataText(value) {
+  const text = String(value ?? "");
+  if (state.locale !== "en" || !text) return text;
+  const exact = {
+    "极端": "Extreme",
+    "高": "High",
+    "升温": "Heating up",
+    "正常": "Normal",
+    "数据不足": "Insufficient data",
+    "待验证": "Needs verification",
+    "待重算": "Needs recalculation",
+    "双向拥挤": "Two-sided crowding",
+    "空头拥挤": "Short crowding",
+    "多头拥挤": "Long crowding",
+    "结构平衡": "Balanced structure",
+    "已验证": "Verified",
+    "做空拥挤": "Short-interest crowding",
+    "借券压力": "Borrow pressure",
+    "FTD 压力": "FTD pressure",
+    "暗池失衡": "Dark-pool imbalance",
+    "期权张力": "Options tension",
+    "社区热度": "Community activity",
+    "做空比例与回补压力处于高位": "Short interest and days-to-cover pressure are elevated.",
+    "借券成本显著升高，空头承载成本偏紧": "Borrow costs are elevated, tightening short-side carrying capacity.",
+    "期权结构与现价存在明显张力": "The options structure shows material tension versus spot.",
+    "社区讨论热度快速升温": "Community discussion is accelerating rapidly.",
+    "FTD 尚未按成交额或流通股本归一化，当前仅作背景展示": "FTD is not normalized by ADV or float and is shown as context only.",
+    "拥挤度反映持仓与交易结构，不是涨跌预测或交易建议": "Crowding reflects positioning and market structure, not a price forecast or trading advice.",
+    "背景数据：未按 ADV 或流通股本归一化，暂不计入评分": "Context only: not normalized by ADV or float and excluded from the score.",
+    "旧版分项评分已失效；重新扫描后按新版字段契约计算": "Legacy component scores are invalid. Run a new scan using the current data contract.",
+    "该结果由旧版字段映射生成，评分已失效，请重新扫描": "This result used a legacy field mapping. Its score is invalid; run a new scan.",
+  };
+  if (exact[text]) return exact[text];
+  const replacements = [
+    [/^回补天数 ([\d.—]+) 天$/, "Days to cover $1"],
+    [/^日变动 ([\d.+—-]+%)$/, "Daily change $1"],
+    [/^热度回落 ([\d.+—-]+%)；不计入拥挤分，不用于判断多空$/, "Activity fell $1; excluded from the crowding score and directional signal."],
+    [/^日变动 ([\d.+—-]+%)；只反映讨论升温，不用于判断多空$/, "Daily change $1; discussion activity does not determine market direction."],
+    [/^暗池成交明显偏向买侧$/, "Dark-pool prints are materially tilted to the buy side."],
+    [/^暗池成交明显偏向卖侧$/, "Dark-pool prints are materially tilted to the sell side."],
+    [/^当前数据覆盖率仅 ([\d.]+)%，结论需谨慎$/, "Data coverage is only $1%; interpret the result cautiously."],
+    [/^做空、借券、期权三个核心维度仅 (\d+) 项有效，结果待验证$/, "Only $1 of the three core dimensions (short interest, borrow, options) is valid; verification is required."],
+    [/^核心数据已陈旧：(.+)$/, (_, fields) => `Core data is stale: ${fields.replaceAll("short", "short interest").replaceAll("borrow", "borrow").replaceAll("options", "options")}.`],
+    [/^(\d+) 个数据维度获取失败或为空$/, "$1 data dimensions failed or returned no data."],
+  ];
+  for (const [pattern, replacement] of replacements) {
+    if (pattern.test(text)) return text.replace(pattern, replacement);
+  }
+  return containsChinese(text)
+    ? "Additional source note is available after the next scan."
+    : text;
+}
+
+function localizedError(value) {
+  const text = String(value || "");
+  if (state.locale !== "en") return text;
+  const known = [
+    [/Clawby Key 格式不正确|请输入有效的 Clawby API Key/, "Enter a valid Clawby API key."],
+    [/Clawby Key 无效或没有访问权限/, "The Clawby key is invalid or lacks access."],
+    [/请先.*Clawby Key|请先连接数据源/, "Connect and verify a Clawby key first."],
+    [/请先在观察名单中.*至少一只股票/, "Add at least one ticker to the watchlist first."],
+    [/未找到这只美股/, "No matching US equity was found. Check the ticker."],
+    [/股票代码不匹配/, "The returned ticker does not match the request."],
+    [/本机 Key 保存失败/, "The key could not be saved locally. Check data-directory permissions."],
+    [/请求预算|安全上限/, "The request budget exceeds the server safety limit."],
+  ];
+  for (const [pattern, message] of known) {
+    if (pattern.test(text)) return message;
+  }
+  return containsChinese(text)
+    ? "The request failed. Review the current configuration and try again."
+    : text;
+}
 const CURATED_STOCKS = [
   { symbol: "AAPL", label: "Apple" },
   { symbol: "MSFT", label: "Microsoft" },
@@ -53,24 +440,67 @@ const POPULAR_SYMBOLS = [
 ];
 const STOCK_TEMPLATES = [
   {
-    name: "美股七姐妹",
+    nameKey: "templates.mag7",
     symbols: ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA"],
   },
   {
-    name: "AI / 半导体",
+    nameKey: "templates.ai",
     symbols: ["NVDA", "AMD", "AVGO", "TSM", "ASML", "MU", "SMCI"],
   },
   {
-    name: "加密概念",
+    nameKey: "templates.crypto",
     symbols: ["COIN", "MSTR", "MARA", "RIOT", "CLSK", "HOOD"],
   },
   {
-    name: "高波动关注",
+    nameKey: "templates.volatility",
     symbols: ["GME", "AMC", "CVNA", "RIVN", "SOFI", "PLTR"],
   },
 ];
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+function applyStaticTranslations() {
+  document.documentElement.lang = state.locale;
+  document.title = t("page.title");
+  $$("[data-i18n]").forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  $$("[data-i18n-placeholder]").forEach((element) => {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+  });
+  $$("[data-i18n-title]").forEach((element) => {
+    element.title = t(element.dataset.i18nTitle);
+  });
+  $$("[data-i18n-aria]").forEach((element) => {
+    element.setAttribute("aria-label", t(element.dataset.i18nAria));
+  });
+  $$(".language-option").forEach((button) => {
+    const active = button.dataset.locale === state.locale;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function setLocale(locale, { persist = true } = {}) {
+  state.locale = locale === "en" ? "en" : "zh-CN";
+  if (persist) {
+    try {
+      localStorage.setItem(LOCALE_STORAGE_KEY, state.locale);
+    } catch {
+      // Language switching still works for the current page session.
+    }
+  }
+  applyStaticTranslations();
+  if (state.status) {
+    renderKeyState();
+    renderWatchlist();
+    renderSummary();
+    renderRows();
+    renderDetail();
+    renderOnboarding();
+  }
+  setTickerValidation("watchlist.validationHint");
+}
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -84,7 +514,9 @@ function escapeHtml(value) {
 async function request(url, options = {}) {
   const response = await fetch(url, options);
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(localizedError(payload.error || `HTTP ${response.status}`));
+  }
   return payload;
 }
 
@@ -133,20 +565,27 @@ function renderOnboarding() {
   $("#onboarding-watchlist-step").classList.toggle("done", hasWatchlist);
   $("#onboarding-scan-step").classList.toggle("done", completed);
   $("#onboarding-key-status").textContent = connected
-    ? `已连接 · ${String(state.status?.plan || "READY").toUpperCase()}${state.status?.key_persisted ? " · 本机已保存" : ""}`
-    : "尚未连接数据 Key";
+    ? t("onboarding.connected", {
+      plan: String(state.status?.plan || "READY").toUpperCase(),
+      persisted: state.status?.key_persisted ? t("onboarding.persisted") : "",
+    })
+    : t("onboarding.notConnected");
   $("#onboarding-watchlist-status").textContent = hasWatchlist
-    ? `已配置 ${state.watchlist.length} 只股票`
-    : "至少添加一只股票";
+    ? t("onboarding.configured", { count: state.watchlist.length })
+    : t("onboarding.addOne");
   $("#onboarding-scan-status").textContent = completed
-    ? "首次扫描已完成"
+    ? t("onboarding.complete")
     : state.onboardingError || (connected && hasWatchlist
-      ? "准备完成，即将自动扫描"
-      : "等待前两步完成");
+      ? t("onboarding.ready")
+      : t("onboarding.waiting"));
   $("#onboarding-key-action").hidden = connected;
-  $("#onboarding-watchlist-action").textContent = hasWatchlist ? "修改名单" : "添加股票";
+  $("#onboarding-watchlist-action").textContent = hasWatchlist
+    ? t("onboarding.editList")
+    : t("onboarding.addStocks");
   $("#onboarding-scan-action").disabled = !connected || !hasWatchlist || state.scanInProgress;
-  $("#onboarding-scan-action").textContent = state.scanInProgress ? "扫描中..." : "开始扫描";
+  $("#onboarding-scan-action").textContent = state.scanInProgress
+    ? t("onboarding.scanning")
+    : t("onboarding.startScan");
 }
 
 function openOnboarding() {
@@ -183,13 +622,15 @@ function scoreClass(level) {
 }
 
 function formatPrice(value) {
-  return value == null ? "—" : `$${Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return value == null ? "—" : `$${Number(value).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 }
 
 function formatTime(value) {
-  if (!value) return "尚未执行真实扫描";
+  if (!value) return t("time.neverScanned");
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString(state.locale === "en" ? "en-US" : "zh-CN", { hour12: false });
 }
 
 function filteredRows() {
@@ -230,7 +671,7 @@ function renderRows() {
       !risk.startsWith("FTD 尚未按")
       && !risk.startsWith("拥挤度反映持仓")
     ));
-    const pressure = row.signals?.[0] || specificRisk || "暂无显著结构信号";
+    const pressure = row.signals?.[0] || specificRisk || t("detail.noPressure");
     return `
       <tr data-symbol="${escapeHtml(row.symbol)}" class="${state.selected === row.symbol ? "selected" : ""}">
         <td>
@@ -252,11 +693,11 @@ function renderRows() {
           <div class="score-cell">
             <span class="score-number">${row.crowding_score ?? "—"}</span>
             <span class="score-track"><span style="width:${Math.max(0, Math.min(100, score))}%"></span></span>
-            <span class="level-badge ${scoreClass(row.level)}">${escapeHtml(row.level)}</span>
+            <span class="level-badge ${scoreClass(row.level)}">${escapeHtml(localizedDataText(row.level))}</span>
           </div>
         </td>
-        <td><span class="direction-badge">${escapeHtml(row.direction)}</span></td>
-        <td><div class="pressure">${escapeHtml(pressure)}</div></td>
+        <td><span class="direction-badge">${escapeHtml(localizedDataText(row.direction))}</span></td>
+        <td><div class="pressure">${escapeHtml(localizedDataText(pressure))}</div></td>
         <td><span class="coverage">${Number(row.coverage || 0).toFixed(0)}%</span></td>
       </tr>
     `;
@@ -278,34 +719,37 @@ function renderDetail() {
     panel.innerHTML = `
       <div class="detail-placeholder">
         <span class="placeholder-mark" aria-hidden="true">◎</span>
-        <strong>选择一个标的</strong>
-        <p>查看分项得分、来源时间与缺失维度。</p>
+        <strong>${escapeHtml(t("detail.select"))}</strong>
+        <p>${escapeHtml(t("detail.selectDescription"))}</p>
       </div>`;
     return;
   }
   const metrics = (row.metrics || []).map((metric) => {
     const trace = metric.retrieved_at
-      ? `${metric.cached ? "缓存" : "新取"} · 获取 ${formatTime(metric.retrieved_at)}`
+      ? `${metric.cached ? t("trace.cached") : t("trace.fresh")} · ${t("trace.retrieved")} ${formatTime(metric.retrieved_at)}`
       : "";
-    const age = metric.age_hours == null ? "" : ` · 数据龄 ${Number(metric.age_hours).toFixed(1)}h`;
+    const age = metric.age_hours == null ? "" : ` · ${t("trace.age")} ${Number(metric.age_hours).toFixed(1)}h`;
+    const display = state.locale === "en" && metric.key === "social" && metric.value != null
+      ? `${Number(metric.value).toFixed(0)} mentions`
+      : metric.display;
     return `
     <div class="metric">
       <div class="metric-line">
-        <span>${escapeHtml(metric.label)}</span>
-        <strong>${escapeHtml(metric.display)} · ${metric.score == null ? "—" : Number(metric.score).toFixed(0)}</strong>
+        <span>${escapeHtml(localizedDataText(metric.label))}</span>
+        <strong>${escapeHtml(display)} · ${metric.score == null ? "—" : Number(metric.score).toFixed(0)}</strong>
       </div>
       <div class="metric-track"><span style="width:${metric.score == null ? 0 : Math.max(0, Math.min(100, metric.score))}%"></span></div>
       <div class="metric-meta">
         ${escapeHtml(metric.source)}${metric.observed_at ? ` · ${escapeHtml(metric.observed_at)}` : ""}
         ${trace ? `<br>${escapeHtml(trace + age)}` : ""}
-        ${metric.note ? `<br>${escapeHtml(metric.note)}` : ""}
+        ${metric.note ? `<br>${escapeHtml(localizedDataText(metric.note))}` : ""}
       </div>
     </div>
   `}).join("");
   const signals = row.signals?.length
-    ? row.signals.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
-    : "<li>当前没有达到阈值的结构信号。</li>";
-  const risks = (row.risks || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    ? row.signals.map((item) => `<li>${escapeHtml(localizedDataText(item))}</li>`).join("")
+    : `<li>${escapeHtml(t("detail.noSignals"))}</li>`;
+  const risks = (row.risks || []).map((item) => `<li>${escapeHtml(localizedDataText(item))}</li>`).join("");
   panel.innerHTML = `
     <div class="detail-content">
       <div class="detail-head">
@@ -315,19 +759,19 @@ function renderDetail() {
         </div>
         <div class="detail-score">
           <strong>${row.crowding_score ?? "—"}</strong>
-          <span>拥挤度 · 覆盖 ${Number(row.coverage || 0).toFixed(0)}% · ${escapeHtml(row.confidence || "待验证")}</span>
+          <span>${escapeHtml(t("detail.crowding"))} · ${escapeHtml(t("detail.coverage"))} ${Number(row.coverage || 0).toFixed(0)}% · ${escapeHtml(localizedDataText(row.confidence || "待验证"))}</span>
         </div>
       </div>
       <div class="detail-section">
-        <h3>分项结构</h3>
+        <h3>${escapeHtml(t("detail.metrics"))}</h3>
         ${metrics}
       </div>
       <div class="detail-section">
-        <h3>触发信号</h3>
+        <h3>${escapeHtml(t("detail.signals"))}</h3>
         <ul class="signal-list">${signals}</ul>
       </div>
       <div class="detail-section">
-        <h3>风险边界</h3>
+        <h3>${escapeHtml(t("detail.risks"))}</h3>
         <ul class="signal-list">${risks}</ul>
       </div>
     </div>`;
@@ -345,8 +789,10 @@ function renderKeyState() {
   input.disabled = connected;
   input.value = "";
   input.placeholder = connected
-    ? `数据源已连接${plan ? ` · ${plan}` : ""}${state.status?.key_persisted ? " · 本机已保存" : ""}`
-    : "输入数据服务 API Key";
+    ? (state.locale === "en"
+      ? `Data source connected${plan ? ` · ${plan}` : ""}${state.status?.key_persisted ? " · saved locally" : ""}`
+      : `数据源已连接${plan ? ` · ${plan}` : ""}${state.status?.key_persisted ? " · 本机已保存" : ""}`)
+    : t("key.placeholder");
   $("#key-connect").hidden = connected;
   $("#key-clear").hidden = !connected;
   updateScanAvailability();
@@ -366,16 +812,23 @@ function renderPreferences() {
   $("#custom-call-budget-input").value = state.preferences.custom_call_budget;
   $("#custom-call-budget-input").disabled = mode !== "custom";
   $("#custom-budget-field").classList.toggle("disabled", mode !== "custom");
-  $("#config-watchlist-count").textContent = `${state.watchlist.length} 只`;
-  $("#config-budget-preview").textContent = `${currentRequestBudget()} 次`;
+  $("#config-watchlist-count").textContent = t("config.watchlistCount", {
+    count: state.watchlist.length,
+  });
+  $("#config-budget-preview").textContent = t("config.callCount", {
+    count: currentRequestBudget(),
+  });
   const hardBudget = Number(state.status?.hard_call_budget || state.status?.default_call_budget || 0);
-  $("#config-hard-budget").textContent = hardBudget ? `${hardBudget} 次` : "—";
+  $("#config-hard-budget").textContent = hardBudget
+    ? t("config.callCount", { count: hardBudget })
+    : "—";
   $("#custom-call-budget-input").max = hardBudget || "";
 }
 
-function setTickerValidation(message, type = "") {
+function setTickerValidation(key, type = "", vars = {}) {
+  state.tickerValidation = { key, type, vars };
   const element = $("#ticker-validation");
-  element.textContent = message;
+  element.textContent = t(key, vars);
   element.className = `ticker-validation${type ? ` ${type}` : ""}`;
 }
 
@@ -387,17 +840,20 @@ function addCuratedStocks(symbols, sourceLabel) {
     .filter(Boolean)
     .map((item) => ({ symbol: item.symbol, label: item.label }));
   if (!additions.length) {
-    setTickerValidation(`${sourceLabel}中的股票已全部加入。`, "success");
-    toast(`${sourceLabel}已在观察名单中`);
+    setTickerValidation("watchlist.presetAlready", "success", { source: sourceLabel });
+    toast(t("watchlist.presetOnList", { source: sourceLabel }));
     return;
   }
   state.watchlist.push(...additions);
   renderWatchlist();
-  setTickerValidation(
-    `${sourceLabel}已加入 ${additions.length} 只股票，点击“保存”后生效。`,
-    "success"
-  );
-  toast(`${sourceLabel} · 已加入 ${additions.length} 只`);
+  setTickerValidation("watchlist.presetAdded", "success", {
+    source: sourceLabel,
+    count: additions.length,
+  });
+  toast(t("watchlist.presetAddedToast", {
+    source: sourceLabel,
+    count: additions.length,
+  }));
 }
 
 function renderStockPresets() {
@@ -413,7 +869,7 @@ function renderStockPresets() {
         data-popular-symbol="${symbol}"
         ${added ? "disabled" : ""}
         title="${escapeHtml(item.label)}"
-      >${symbol}${added ? " · 已选" : ""}</button>
+      >${symbol}${added ? ` · ${escapeHtml(t("watchlist.selected"))}` : ""}</button>
     `;
   }).join("");
   popular.querySelectorAll("[data-popular-symbol]").forEach((button) => {
@@ -425,10 +881,11 @@ function renderStockPresets() {
   const templates = $("#stock-template-list");
   templates.innerHTML = STOCK_TEMPLATES.map((template, index) => {
     const missing = template.symbols.filter((symbol) => !existing.has(symbol)).length;
+    const templateName = t(template.nameKey);
     return `
       <div class="stock-template">
         <div>
-          <strong>${escapeHtml(template.name)}</strong>
+          <strong>${escapeHtml(templateName)}</strong>
           <span>${escapeHtml(template.symbols.join(" · "))}</span>
         </div>
         <button
@@ -436,14 +893,14 @@ function renderStockPresets() {
           type="button"
           data-template-index="${index}"
           ${missing ? "" : "disabled"}
-        >${missing ? `加入 ${missing} 只` : "已全部加入"}</button>
+        >${missing ? escapeHtml(t("watchlist.addCount", { count: missing })) : escapeHtml(t("watchlist.allAdded"))}</button>
       </div>
     `;
   }).join("");
   templates.querySelectorAll("[data-template-index]").forEach((button) => {
     button.addEventListener("click", () => {
       const template = STOCK_TEMPLATES[Number(button.dataset.templateIndex)];
-      addCuratedStocks(template.symbols, template.name);
+      addCuratedStocks(template.symbols, t(template.nameKey));
     });
   });
 }
@@ -456,12 +913,12 @@ function renderWatchlist() {
   $("#header-watchlist-count").textContent = state.watchlist.length;
   $("#watchlist-open").classList.toggle("warning", reachedThreshold);
   $("#watchlist-open").title = reachedThreshold
-    ? `当前 ${state.watchlist.length} 只，已达到提醒阈值 ${threshold}`
-    : `当前 ${state.watchlist.length} 只，提醒阈值 ${threshold}`;
+    ? t("watchlist.titleReached", { count: state.watchlist.length, threshold })
+    : t("watchlist.titleBelow", { count: state.watchlist.length, threshold });
   $("#watchlist-items").innerHTML = state.watchlist.map((item) => `
     <div class="watch-item">
       <div><strong>${escapeHtml(item.symbol)}</strong><span>${escapeHtml(item.label)}</span></div>
-      <button class="remove-button" type="button" data-remove="${escapeHtml(item.symbol)}" aria-label="移除 ${escapeHtml(item.symbol)}">×</button>
+      <button class="remove-button" type="button" data-remove="${escapeHtml(item.symbol)}" aria-label="${escapeHtml(t("watchlist.removeAria", { symbol: item.symbol }))}">×</button>
     </div>
   `).join("");
   $$("[data-remove]").forEach((button) => {
@@ -515,11 +972,11 @@ $("#key-connect").addEventListener("click", async () => {
   const button = $("#key-connect");
   const key = input.value.trim();
   if (!/^pk_[A-Za-z0-9_-]{20,}$/.test(key)) {
-    toast("请输入有效的 Clawby API Key", true);
+    toast(t("status.invalidKey"), true);
     return;
   }
   button.disabled = true;
-  button.textContent = "验证中...";
+  button.textContent = t("status.validating");
   try {
     const result = await request("/api/key", {
       method: "POST",
@@ -533,14 +990,16 @@ $("#key-connect").addEventListener("click", async () => {
     renderSummary();
     renderRows();
     renderDetail();
-    toast(`数据源已连接 · ${String(result.plan || "ready").toUpperCase()}`);
+    toast(t("status.connected", {
+      plan: String(result.plan || "ready").toUpperCase(),
+    }));
     await continueOnboarding({ autoScan: true });
   } catch (error) {
     input.value = "";
     toast(error.message, true);
   } finally {
     button.disabled = false;
-    button.textContent = "连接数据源";
+    button.textContent = t("key.connect");
   }
 });
 
@@ -566,7 +1025,7 @@ $("#key-clear").addEventListener("click", async () => {
     };
     renderKeyState();
     if (state.onboardingPending) openOnboarding();
-    toast("数据源已断开，本机保存的 Key 已删除");
+    toast(t("status.disconnected"));
   } catch (error) {
     toast(error.message, true);
   }
@@ -575,13 +1034,13 @@ $("#key-clear").addEventListener("click", async () => {
 async function runScan({ firstRun = false } = {}) {
   if (state.scanInProgress) return;
   if (!state.status?.has_api_key) {
-    toast("请先输入并验证 Clawby Key", true);
+    toast(t("status.keyFirst"), true);
     if (state.onboardingPending) openOnboarding();
     return;
   }
   if (state.watchlist.length === 0) {
     setOnboardingPending(true);
-    toast("请先在观察名单中添加至少一只股票", true);
+    toast(t("status.watchlistFirst"), true);
     openOnboarding();
     return;
   }
@@ -594,10 +1053,10 @@ async function runScan({ firstRun = false } = {}) {
   updateScanAvailability();
   renderOnboarding();
   button.classList.add("scanning");
-  label.textContent = "扫描中 0s";
+  label.textContent = t("status.scanning", { seconds: 0 });
   const timer = setInterval(() => {
     elapsed += 1;
-    label.textContent = `扫描中 ${elapsed}s`;
+    label.textContent = t("status.scanning", { seconds: elapsed });
   }, 1000);
   try {
     state.payload = await request("/api/scan", {
@@ -617,17 +1076,17 @@ async function runScan({ firstRun = false } = {}) {
     renderOnboarding();
     closeOnboarding();
     const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
-    toast(`${firstRun ? "首次扫描" : "远程数据刷新"}完成 · ${seconds}s`);
+    toast(t(firstRun ? "status.firstScanDone" : "status.refreshDone", { seconds }));
   } catch (error) {
     if (firstRun || state.onboardingPending) {
-      state.onboardingError = `扫描未完成：${error.message}`;
+      state.onboardingError = t("status.scanFailed", { error: error.message });
       setOnboardingPending(true);
       openOnboarding();
     }
     toast(error.message, true);
   } finally {
     clearInterval(timer);
-    label.textContent = "扫描";
+    label.textContent = t("actions.scan");
     state.scanInProgress = false;
     updateScanAvailability();
     renderOnboarding();
@@ -705,16 +1164,16 @@ $("#config-save").addEventListener("click", async () => {
   const warningThreshold = Number.parseInt($("#warning-threshold-input").value, 10);
   const customBudget = Number.parseInt($("#custom-call-budget-input").value, 10);
   if (!Number.isInteger(warningThreshold) || warningThreshold < 1) {
-    toast("提醒阈值必须大于 0", true);
+    toast(t("status.thresholdPositive"), true);
     return;
   }
   if (!Number.isInteger(customBudget) || customBudget < 1) {
-    toast("自定义请求预算必须大于 0", true);
+    toast(t("status.budgetPositive"), true);
     return;
   }
   const hardBudget = Number(state.status?.hard_call_budget || 0);
   if (hardBudget && customBudget > hardBudget) {
-    toast(`自定义请求预算不能超过安全上限 ${hardBudget}`, true);
+    toast(t("status.budgetLimit", { limit: hardBudget }), true);
     return;
   }
   try {
@@ -729,7 +1188,7 @@ $("#config-save").addEventListener("click", async () => {
     });
     renderWatchlist();
     $("#config-dialog").close();
-    toast("配置已保存");
+    toast(t("status.configSaved"));
   } catch (error) {
     toast(error.message, true);
   }
@@ -741,24 +1200,24 @@ $("#ticker-add").addEventListener("click", async () => {
   const button = $("#ticker-add");
   const symbol = input.value.trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(symbol)) {
-    setTickerValidation("股票代码格式不正确，请输入如 AAPL、BRK.B。", "error");
-    toast("请输入有效的美股代码", true);
+    setTickerValidation("watchlist.invalidFormat", "error");
+    toast(t("watchlist.invalidTicker"), true);
     return;
   }
   if (state.watchlist.some((item) => item.symbol === symbol)) {
-    setTickerValidation(`${symbol} 已在本轮观察名单中。`, "success");
-    toast(`${symbol} 已在观察名单中`, true);
+    setTickerValidation("watchlist.duplicate", "success", { symbol });
+    toast(t("watchlist.duplicateToast", { symbol }));
     return;
   }
   if (!state.status?.has_api_key) {
-    setTickerValidation("请先连接数据源，再验证手动输入的股票。热门标签和模板可直接使用。", "error");
-    toast("请先连接数据源，再验证股票代码", true);
+    setTickerValidation("watchlist.connectFirst", "error");
+    toast(t("watchlist.connectFirstToast"), true);
     return;
   }
 
   button.disabled = true;
-  button.textContent = "验证中...";
-  setTickerValidation(`正在验证 ${symbol}，请稍候...`);
+  button.textContent = t("status.validating");
+  setTickerValidation("watchlist.validating", "", { symbol });
   try {
     const result = await request("/api/ticker/validate", {
       method: "POST",
@@ -772,27 +1231,35 @@ $("#ticker-add").addEventListener("click", async () => {
     renderWatchlist();
     const price = result.price == null ? "" : ` · ${formatPrice(result.price)}`;
     const exchange = result.exchange ? ` · ${result.exchange}` : "";
-    setTickerValidation(
-      `已验证 ${result.symbol} · ${result.label}${price}${exchange}，点击“保存”后生效。`,
-      "success"
-    );
+    setTickerValidation("watchlist.verified", "success", {
+      symbol: result.symbol,
+      label: result.label,
+      price,
+      exchange,
+    });
     const threshold = Number(state.preferences.watchlist_warning_threshold || 30);
     toast(
       state.watchlist.length >= threshold
-        ? `${result.symbol} 已加入 · 当前 ${state.watchlist.length} 只`
-        : `${result.symbol} 验证通过并已加入`
+        ? t("watchlist.addedThreshold", {
+          symbol: result.symbol,
+          count: state.watchlist.length,
+        })
+        : t("watchlist.added", { symbol: result.symbol })
     );
   } catch (error) {
-    setTickerValidation(`${symbol} 验证失败：${error.message}`, "error");
+    setTickerValidation("watchlist.validationFailed", "error", {
+      symbol,
+      error: error.message,
+    });
     toast(error.message, true);
   } finally {
     button.disabled = false;
-    button.textContent = "验证并添加";
+    button.textContent = t("watchlist.validateAdd");
   }
 });
 
 $("#ticker-input").addEventListener("input", () => {
-  setTickerValidation("手动输入会先查询数据源，确认股票有效后再加入。");
+  setTickerValidation("watchlist.validationHint");
 });
 
 $("#ticker-input").addEventListener("keydown", (event) => {
@@ -821,8 +1288,8 @@ $("#watchlist-save").addEventListener("click", async () => {
     const threshold = Number(state.preferences.watchlist_warning_threshold || 30);
     toast(
       state.watchlist.length >= threshold
-        ? `观察名单已保存 · 当前 ${state.watchlist.length} 只`
-        : "观察名单已保存"
+        ? t("watchlist.savedThreshold", { count: state.watchlist.length })
+        : t("watchlist.saved")
     );
     await continueOnboarding({ autoScan: true });
   } catch (error) {
@@ -830,4 +1297,13 @@ $("#watchlist-save").addEventListener("click", async () => {
   }
 });
 
+$$(".language-option").forEach((button) => {
+  button.addEventListener("click", () => {
+    state.onboardingError = "";
+    setLocale(button.dataset.locale);
+  });
+});
+
+state.locale = storedLocale();
+applyStaticTranslations();
 load();

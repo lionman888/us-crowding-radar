@@ -102,6 +102,31 @@ h1, h2, h3, p { margin: 0; }
   gap: 8px;
 }
 
+.language-switch {
+  height: 32px;
+  display: inline-grid;
+  grid-template-columns: repeat(2, 34px);
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.language-option {
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--line);
+  font: 700 9px/1 "SFMono-Regular", Consolas, monospace;
+}
+
+.language-option:last-child { border-right: 0; }
+.language-option:hover { color: var(--text); }
+.language-option.active {
+  color: #08120f;
+  background: var(--ice);
+}
+
 .provider-state {
   min-height: 32px;
   padding: 0 11px;
@@ -593,6 +618,12 @@ dialog::backdrop { background: rgba(2, 4, 8, 0.72); }
   gap: 10px;
 }
 .dialog-header { border-bottom: 1px solid var(--line); }
+.dialog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dialog-language-switch { height: 30px; }
 .dialog-header h2 {
   font-family: "SFMono-Regular", Consolas, monospace;
   font-size: 14px;
@@ -831,6 +862,7 @@ dialog::backdrop { background: rgba(2, 4, 8, 0.72); }
   .brand h1 { font-size: 13px; }
   .brand p { font-size: 8px; }
   .header-actions { flex-wrap: wrap; }
+  .language-switch { height: 30px; grid-template-columns: repeat(2, 32px); }
   .provider-state { order: 3; min-height: 24px; padding: 0; border-left: 0; }
   .button { min-height: 32px; padding: 0 10px; font-size: 10px; }
   main { padding: 10px 8px 20px; }
@@ -894,7 +926,7 @@ dialog::backdrop { background: rgba(2, 4, 8, 0.72); }
 @media (max-width: 450px) {
   .app-header { display: block; }
   .header-actions { margin-top: 11px; justify-content: flex-start; }
-  .provider-state { width: 100%; }
+  .provider-state { width: calc(100% - 72px); }
   #config-open,
   #watchlist-open,
   #scan-button { flex: 1; }

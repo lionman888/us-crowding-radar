@@ -10,6 +10,7 @@ import threading
 from typing import Any
 from urllib.parse import urlparse
 
+from . import __version__
 from .config import Settings
 from .models import SCORING_VERSION
 from .normalize import find_number, records
@@ -20,6 +21,22 @@ from .store import Store, normalize_symbol
 
 
 WEB_ROOT = Path(__file__).resolve().parent / "web"
+
+
+def status_payload(server: Any) -> dict[str, Any]:
+    return {
+        "ok": True,
+        "version": __version__,
+        "has_api_key": bool(server.runtime_api_key),
+        "key_persisted": server.runtime_key_persisted,
+        "plan": server.runtime_plan,
+        "provider": "read-only market data",
+        "watchlist_count": len(server.store.load_watchlist()),
+        "default_call_budget": server.settings.max_calls_per_scan,
+        "hard_call_budget": server.settings.max_calls_per_scan,
+        "rate_per_min": server.runtime_rate_per_min,
+        "notification_provider": server.settings.notify_provider,
+    }
 
 
 def validated_quote(payload: Any, requested_symbol: str) -> dict[str, Any]:
@@ -94,21 +111,7 @@ class RadarHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         if path == "/api/status":
-            self._json(
-                {
-                    "ok": True,
-                    "version": "0.1.0",
-                    "has_api_key": bool(self.server.runtime_api_key),
-                    "key_persisted": self.server.runtime_key_persisted,
-                    "plan": self.server.runtime_plan,
-                    "provider": "read-only market data",
-                    "watchlist_count": len(self.server.store.load_watchlist()),
-                    "default_call_budget": self.server.settings.max_calls_per_scan,
-                    "hard_call_budget": self.server.settings.max_calls_per_scan,
-                    "rate_per_min": self.server.runtime_rate_per_min,
-                    "notification_provider": self.server.settings.notify_provider,
-                }
-            )
+            self._json(status_payload(self.server))
             return
         if path == "/api/watchlist":
             self._json({"symbols": self.server.store.load_watchlist()})
