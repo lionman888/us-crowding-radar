@@ -69,6 +69,18 @@ const MESSAGES = {
     "detail.selectDescription": "查看分项得分、来源时间与缺失维度。",
     "detail.crowding": "拥挤度",
     "detail.coverage": "覆盖",
+    "detail.shortCost": "做空持仓成本",
+    "detail.shortCostRate": "IB参考年化",
+    "detail.shortCostBasis": "按 $10,000 空仓估算",
+    "detail.shortCostDay": "1天",
+    "detail.shortCostWeek": "7天",
+    "detail.shortCostMonth": "30天",
+    "detail.shortCostLow": "较低",
+    "detail.shortCostMedium": "中等",
+    "detail.shortCostHigh": "偏高",
+    "detail.shortCostExtreme": "极高",
+    "detail.shortCostMissing": "当前没有有效借券费率，无法估算持仓成本。",
+    "detail.shortCostBoundary": "静态估算采用年化费率÷360；不含做空所得现金利息、股息补偿、佣金及券商差异，借券费率可能随时变化。",
     "detail.metrics": "分项结构",
     "detail.signals": "触发信号",
     "detail.risks": "风险边界",
@@ -211,6 +223,18 @@ const MESSAGES = {
     "detail.selectDescription": "Inspect component scores, source times, and missing dimensions.",
     "detail.crowding": "Crowding",
     "detail.coverage": "coverage",
+    "detail.shortCost": "Short carrying cost",
+    "detail.shortCostRate": "IB reference annual rate",
+    "detail.shortCostBasis": "Estimated for a $10,000 short",
+    "detail.shortCostDay": "1 day",
+    "detail.shortCostWeek": "7 days",
+    "detail.shortCostMonth": "30 days",
+    "detail.shortCostLow": "Low",
+    "detail.shortCostMedium": "Moderate",
+    "detail.shortCostHigh": "High",
+    "detail.shortCostExtreme": "Extreme",
+    "detail.shortCostMissing": "No valid borrow rate is available, so carrying cost cannot be estimated.",
+    "detail.shortCostBoundary": "Static estimate uses annual rate ÷ 360. It excludes short-sale proceeds interest, dividend compensation, commissions, and broker-specific terms. Borrow rates can change at any time.",
     "detail.metrics": "Component structure",
     "detail.signals": "Triggered signals",
     "detail.risks": "Risk boundaries",
@@ -348,7 +372,7 @@ function localizedDataText(value) {
     "结构平衡": "Balanced structure",
     "已验证": "Verified",
     "做空拥挤": "Short-interest crowding",
-    "借券压力": "Borrow pressure",
+    "做空持仓成本": "Short carrying cost",
     "FTD 压力": "FTD pressure",
     "暗池失衡": "Dark-pool imbalance",
     "期权张力": "Options tension",
@@ -360,6 +384,7 @@ function localizedDataText(value) {
     "FTD 尚未按成交额或流通股本归一化，当前仅作背景展示": "FTD is not normalized by ADV or float and is shown as context only.",
     "拥挤度反映持仓与交易结构，不是涨跌预测或交易建议": "Crowding reflects positioning and market structure, not a price forecast or trading advice.",
     "背景数据：未按 ADV 或流通股本归一化，暂不计入评分": "Context only: not normalized by ADV or float and excluded from the score.",
+    "IB 年化参考借券费率；实际成本因券商、账户与实时供需而异": "IB reference annual borrow rate; actual cost varies by broker, account, and real-time supply and demand.",
     "旧版分项评分已失效；重新扫描后按新版字段契约计算": "Legacy component scores are invalid. Run a new scan using the current data contract.",
     "该结果由旧版字段映射生成，评分已失效，请重新扫描": "This result used a legacy field mapping. Its score is invalid; run a new scan.",
   };
@@ -732,10 +757,13 @@ function renderDetail() {
     const display = state.locale === "en" && metric.key === "social" && metric.value != null
       ? `${Number(metric.value).toFixed(0)} mentions`
       : metric.display;
+    const metricLabel = metric.key === "borrow"
+      ? t("detail.shortCost")
+      : localizedDataText(metric.label);
     return `
     <div class="metric">
       <div class="metric-line">
-        <span>${escapeHtml(localizedDataText(metric.label))}</span>
+        <span>${escapeHtml(metricLabel)}</span>
         <strong>${escapeHtml(display)} · ${metric.score == null ? "—" : Number(metric.score).toFixed(0)}</strong>
       </div>
       <div class="metric-track"><span style="width:${metric.score == null ? 0 : Math.max(0, Math.min(100, metric.score))}%"></span></div>
@@ -750,6 +778,42 @@ function renderDetail() {
     ? row.signals.map((item) => `<li>${escapeHtml(localizedDataText(item))}</li>`).join("")
     : `<li>${escapeHtml(t("detail.noSignals"))}</li>`;
   const risks = (row.risks || []).map((item) => `<li>${escapeHtml(localizedDataText(item))}</li>`).join("");
+  const borrowMetric = (row.metrics || []).find((metric) => metric.key === "borrow");
+  const borrowFee = Number(borrowMetric?.value);
+  const hasBorrowFee = Number.isFinite(borrowFee) && borrowFee >= 0;
+  const shortCostLevel = !hasBorrowFee
+    ? ""
+    : borrowFee >= 30
+      ? t("detail.shortCostExtreme")
+      : borrowFee >= 10
+        ? t("detail.shortCostHigh")
+        : borrowFee >= 3
+          ? t("detail.shortCostMedium")
+          : t("detail.shortCostLow");
+  const costForDays = (days) => (10000 * (borrowFee / 100) * days / 360);
+  const shortCostCard = hasBorrowFee
+    ? `
+      <div class="short-cost-card">
+        <div class="short-cost-head">
+          <div>
+            <span>${escapeHtml(t("detail.shortCost"))}</span>
+            <strong>${escapeHtml(t("detail.shortCostRate"))} ${borrowFee.toFixed(2)}%</strong>
+          </div>
+          <span class="short-cost-level">${escapeHtml(shortCostLevel)}</span>
+        </div>
+        <div class="short-cost-basis">${escapeHtml(t("detail.shortCostBasis"))}</div>
+        <div class="short-cost-grid">
+          <div><span>${escapeHtml(t("detail.shortCostDay"))}</span><strong>$${costForDays(1).toFixed(2)}</strong></div>
+          <div><span>${escapeHtml(t("detail.shortCostWeek"))}</span><strong>$${costForDays(7).toFixed(2)}</strong></div>
+          <div><span>${escapeHtml(t("detail.shortCostMonth"))}</span><strong>$${costForDays(30).toFixed(2)}</strong></div>
+        </div>
+        <p>${escapeHtml(t("detail.shortCostBoundary"))}</p>
+      </div>`
+    : `
+      <div class="short-cost-card short-cost-missing">
+        <div class="short-cost-head"><span>${escapeHtml(t("detail.shortCost"))}</span></div>
+        <p>${escapeHtml(t("detail.shortCostMissing"))}</p>
+      </div>`;
   panel.innerHTML = `
     <div class="detail-content">
       <div class="detail-head">
@@ -762,6 +826,7 @@ function renderDetail() {
           <span>${escapeHtml(t("detail.crowding"))} · ${escapeHtml(t("detail.coverage"))} ${Number(row.coverage || 0).toFixed(0)}% · ${escapeHtml(localizedDataText(row.confidence || "待验证"))}</span>
         </div>
       </div>
+      ${shortCostCard}
       <div class="detail-section">
         <h3>${escapeHtml(t("detail.metrics"))}</h3>
         ${metrics}

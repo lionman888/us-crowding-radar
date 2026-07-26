@@ -44,6 +44,10 @@ class WebI18nTests(unittest.TestCase):
         self.assertIn("LOCALE_STORAGE_KEY", self.javascript)
         self.assertIn('"空头拥挤": "Short crowding"', self.javascript)
         self.assertIn('"FTD 压力": "FTD pressure"', self.javascript)
+        self.assertIn('"做空持仓成本": "Short carrying cost"', self.javascript)
+        self.assertIn('"detail.shortCostBoundary":', self.zh_block)
+        self.assertIn('"detail.shortCostBoundary":', self.en_block)
+        self.assertIn("costForDays", self.javascript)
         self.assertIn(
             '"拥挤度反映持仓与交易结构，不是涨跌预测或交易建议":',
             self.javascript,

@@ -32,6 +32,9 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(result.coverage, 100)
         self.assertEqual(len(result.metrics), 6)
         self.assertTrue(any("借券" in signal for signal in result.signals))
+        borrow = next(metric for metric in result.metrics if metric.key == "borrow")
+        self.assertEqual(borrow.label, "做空持仓成本")
+        self.assertIn("IB 年化参考借券费率", borrow.note)
 
     def test_low_coverage_is_not_presented_as_confident(self) -> None:
         data = NormalizedEquityData(

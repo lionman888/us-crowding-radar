@@ -21,6 +21,7 @@ This project is currently a public beta. Scores organize market data and highlig
 - A configuration center for the watchlist warning threshold and either automatic per-scan budgeting, calculated at up to eight calls per symbol, or a custom request budget. The UI cannot bypass the server safety limit.
 - A default CLI safety ceiling of 240 remote calls per scan, configurable through the environment, with a 15-minute default cache.
 - Five scoring dimensions: short interest, borrow cost, dark-pool imbalance, options structure, and community attention. FTD is shown as a sixth background dimension but is not currently scored.
+- The detail view expands the IB borrow rate into a short carrying-cost card with 1-day, 7-day, and 30-day estimates per $10,000 short, alongside explicit broker, dividend, commission, and rate-change limitations.
 - Separate short-side, long-side, and two-sided crowding directions.
 - Results below 40% coverage are marked `Insufficient data`. Results below 70% coverage, or with fewer than two valid core dimensions among short interest, borrow cost, and options, are marked `Pending verification`.
 - A local HTML dashboard with filters, search, details, onboarding, and watchlist management. It supports one-click Simplified Chinese / fully English switching and remembers the preference in the current browser.
@@ -112,7 +113,7 @@ The crowding score is an internal, explainable rule set. It is not an official C
 | Dimension | Weight |
 | --- | ---: |
 | Short interest and days to cover | 25% |
-| IB borrow fee | 20% |
+| Short carrying cost (IB borrow fee) | 20% |
 | Dark-pool bid/mid/ask imbalance | 25% |
 | Put/Call and Max Pain tension | 20% |
 | Reddit mention volume and daily change | 10% |

@@ -243,14 +243,14 @@ def score_equity(
         ),
         Metric(
             "borrow",
-            "借券压力",
+            "做空持仓成本",
             data.borrow_fee,
             _number(data.borrow_fee, "%"),
             borrow_score,
             "short",
             "Clawby / IB Cost-to-borrow",
             data.timestamps.get("borrow", ""),
-            "",
+            "IB 年化参考借券费率；实际成本因券商、账户与实时供需而异",
             *borrow_trace,
         ),
         Metric(
